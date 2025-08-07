@@ -330,8 +330,8 @@
           }
           return `
             <div class="grid-cell size-cell" data-size-name="${size}">
-              <input type="number" data-id="${entry.id}" min="0" max="${entry.inventory}" placeholder="Qty" />
-              <div class="inventory-info">${entry.inventory} Avail</div>
+              <input type="number" data-id="${entry.id}" min="0" max="${entry.inventory}"  ${entry.inventory < 1 ? 'disabled' : ''} />
+              <div class="inventory-info">${entry.inventory < 1 ? 'Coming Soon' : `${entry.inventory} Avail`}</div>
               <div class="price-info">$${entry.price}</div>
             </div>
           `;
