@@ -1,0 +1,601 @@
+{{inject 'outOfStockDefaultMessage' (lang 'products.out_of_stock_default_message')}}
+
+<div class="productView"
+    data-event-type="product"
+    data-entity-id="{{product.id}}"
+    data-name="{{product.title}}"
+    data-product-category="
+    {{#each product.category}}
+        {{#if @last}}{{this}}{{else}}{{this}}, {{/if}}
+    {{/each}}"
+    data-product-brand="{{product.brand.name}}"
+    data-product-price="
+    {{#or customer (unless settings.hide_price_from_guests)}}
+        {{#if product.price.with_tax}}
+            {{product.price.with_tax.value}}
+        {{else}}
+            {{product.price.without_tax.value}}
+        {{/if}} 
+    {{else}}
+        {{lang 'common.login_for_pricing'}}
+    {{/or}}"
+    data-product-variant="single-product-option">
+
+    {{#each product.reviews.messages}}
+        {{#if error}}
+            {{> components/common/alert/alert-error error}}
+        {{/if}}
+        {{#if success}} 
+            {{> components/common/alert/alert-success success}}
+        {{/if}}
+    {{/each}}
+ 
+
+ 
+
+<section class="productView-images">
+ 
+    
+ <!-- Left Column: Image Gallery -->
+  <div id="image-gallery" class="productView-images" data-image-gallery></div>
+
+
+</section>
+
+
+
+
+
+
+
+
+
+    <section class="productView-details product-data">
+        <div class="productView-product">
+            
+             <div class="productView-info-value-sku" data-product-sku>{{product.sku}}</div>
+            <h1 class="productView-title">{{product.title}}</h1>
+
+            
+            {{#if customer}}
+            
+            <div class="productView-price">
+                {{#or customer (unless settings.hide_price_from_guests)}}
+                    {{> components/products/price price=product.price}}
+                {{else}}
+                    
+                {{/or}}
+            </div>
+            {{else}}
+            
+           </br>
+            {{/if}}
+            
+            
+                         
+            <div id="product-wrapper">
+ 
+
+  <!-- Right Column: Color Swatches -->
+  <div id="colorProductId" data-product-id="{{product.id}}">
+    <h3>Select Color</h3>
+    <div id="color-swatches"></div>
+  </div>
+</div>
+            
+            
+            {{{region name="product_below_price"}}}
+           {{#if theme_settings.show_product_details_tabs}}
+            {{> components/products/description-tabs}}
+        {{else}}
+            {{> components/products/description}}
+        {{/if}}
+        
+        
+        
+        {{#if customer}}
+            
+           
+            {{else}}
+            <a href="/login.php" class="btn-log-to-see-price">Login to see Price</a>
+            {{/if}}
+        
+        
+            
+        </div>
+    </section>
+    
+    
+    
+ 
+    
+
+ <!--   <section class="productView-details product-options">-->
+ <!--       <div class="productView-options">-->
+ <!--           {{#if product.release_date }}-->
+ <!--               <p>{{product.release_date}}</p>-->
+ <!--           {{/if}}-->
+ <!--           <form class="form" method="post" action="{{product.cart_url}}" enctype="multipart/form-data"-->
+ <!--                 data-cart-item-add>-->
+ <!--               <input type="hidden" name="action" value="add">-->
+ <!--               <input type="hidden" name="product_id" value="{{product.id}}"/>-->
+ <!--               {{#if product.cart_order_source}}-->
+ <!--                   <input type="hidden" name="cart_order_source" value="{{product.cart_order_source}}"/>-->
+ <!--               {{/if}}-->
+                
+                
+ <!--              {{#if customer}}-->
+ <!--                       <div data-product-option-change style="display:none;">-->
+ <!--                           {{inject 'showSwatchNames' theme_settings.show_product_swatch_names}}-->
+ <!--                           {{#each product.options}}-->
+ <!--                               {{{dynamicComponent 'components/products/options'}}}-->
+ <!--                           {{/each}}-->
+ <!--                       </div>-->
+ <!--                   {{else}}-->
+                    
+                    <!--color swatches need to be render-->
+ <!--              {{/if}}-->
+ <!--               <div class="form-field form-field--stock{{#unless product.stock_level}} u-hiddenVisually{{/unless}}">-->
+ <!--                   <label class="form-label form-label--alternate">-->
+ <!--                       {{lang 'products.current_stock'}}-->
+ <!--                       <span data-product-stock>{{product.stock_level}}</span>-->
+ <!--                   </label>-->
+ <!--               </div>-->
+ <!--                <section class="productView-details ">-->
+        
+ <!--   </section>-->
+    
+ <!--{{#if customer}}-->
+    
+ <!--               {{> components/products/add-to-cart with_wallet_buttons=true}}-->
+ <!--               {{#if product.out_of_stock}}-->
+ <!--                   {{#if product.out_of_stock_message}}-->
+ <!--                       {{> components/common/alert/alert-error product.out_of_stock_message}}-->
+ <!--                   {{else}}-->
+ <!--                       {{> components/common/alert/alert-error (lang 'products.sold_out')}}-->
+ <!--                   {{/if}}-->
+                 
+ <!--               {{/if}}-->
+                
+ <!--       {{else}}-->
+        
+ <!--       -->
+ <!--   {{/if}}             -->
+                
+                
+ <!--           </form>-->
+ <!--            {{#if customer}}-->
+ <!--               {{#if settings.show_wishlist}}-->
+ <!--                   {{> components/common/wishlist-dropdown}}-->
+ <!--               {{/if}}-->
+ <!--          {{/if}}-->
+            
+ <!--       </div>-->
+ <!--        {{#if customer}}-->
+ <!--       {{> components/common/share url=product.url}}-->
+ <!--       {{/if}}-->
+ <!--   </section>-->
+   
+    
+</div>
+
+<div id="previewModal" class="modal modal--large" data-reveal>
+    {{> components/common/modal/modal-close-btn }}
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-header-title"></div>
+    <div class="loadingOverlay"></div>
+</div>
+
+
+
+
+
+
+
+{{#if customer}}
+<div class="product_grid_variant_wrap" style="
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+">
+    <h3>Bulk Order Grid</h3>
+<div class="">
+  <label for="warehouse-select">Warehouse:</label>
+  <select id="warehouse-select" style="padding: 5px;"></select>
+</div>
+</div>
+<div id="variant-grid-root" data-product-id="{{ product.id }}"></div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const root = document.getElementById("variant-grid-root");
+    const productId = root?.dataset.productId;
+    const warehouseSelect = document.getElementById("warehouse-select");
+
+    if (!productId) return;
+
+    let variants = [];
+    let warehouseList = [];
+
+    try {
+      const res = await fetch(
+          `https://order-bulk-backend-anxg.onrender.com/products/${productId}/variants-with-inventory`
+        // `https://order-bulk-backend.onrender.com/products/${productId}/variants-with-inventory`
+        // `http://localhost:4000/products/${productId}/variants-with-inventory`
+      );
+      const data = await res.json();
+      variants = data.variants;
+
+      const warehouseSet = new Map();
+      variants.forEach((variant) => {
+        variant.inventory_by_warehouse?.forEach((wh) => {
+          warehouseSet.set(wh.warehouse_id, wh.warehouse_label);
+        });
+      });
+
+      warehouseList = Array.from(warehouseSet.entries());
+      warehouseList.forEach(([id, label]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = label;
+        warehouseSelect.appendChild(opt);
+      });
+
+    } catch (error) {
+      root.innerHTML = "<p style='color:red;'>Failed to load variants.</p>";
+      return;
+    }
+
+    const sizeOrder = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+    const getSwatchColor = (colorLabel) => {
+      for (const variant of variants) {
+        const colorOpt = variant.option_values.find(
+          (opt) => opt.option_display_name === "Color"
+        );
+        if (colorOpt?.label === colorLabel && colorOpt.color) {
+          return colorOpt.color;
+        }
+      }
+      return "#ccc";
+    };
+
+    function renderGrid(selectedWarehouseId) {
+  const gridData = {};
+  const sizeSet = new Set();
+
+  variants.forEach((variant) => {
+    const color = variant.option_values.find(
+      (opt) => opt.option_display_name === "Color"
+    )?.label;
+    const size = variant.option_values.find(
+      (opt) => opt.option_display_name === "Size"
+    )?.label;
+
+    const warehouseEntry = variant.inventory_by_warehouse?.find(
+      (w) => w.warehouse_id == selectedWarehouseId
+    );
+    const inventory = warehouseEntry?.stock_level || 0;
+
+    if (color && size) {
+      sizeSet.add(size);
+      if (!gridData[color]) gridData[color] = {};
+      gridData[color][size] = {
+        id: variant.id,
+        sku: variant.sku,
+        inventory,
+        price: variant.calculated_price / 100,
+        product_id: variant.product_id,
+      };
+    }
+  });
+
+  const allSizes = Array.from(sizeSet).sort((a, b) => {
+    const indexA = sizeOrder.indexOf(a);
+    const indexB = sizeOrder.indexOf(b);
+    if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+    if (indexA === -1) return 1;
+    if (indexB === -1) return -1;
+    return indexA - indexB;
+  });
+
+  const container = document.createElement("div");
+  container.className = "variant-grid-container";
+  container.innerHTML = "";
+
+  // Header Row
+  const headerRow = document.createElement("div");
+  headerRow.className = "variant-grid-row header-row";
+  headerRow.innerHTML = `
+    <div class="grid-cell color-cell"><strong>COLOR</strong></div>
+    ${allSizes.map((size) => `<div class="grid-cell size-cell"><strong>${size}</strong></div>`).join("")}
+    <div class="grid-cell action-cell"><strong>Action</strong></div>
+  `;
+  container.appendChild(headerRow);
+
+  // Data Rows
+  Object.entries(gridData).forEach(([color, sizeData]) => {
+    const row = document.createElement("div");
+    row.className = "variant-grid-row";
+
+    const swatch = `
+      <div class="color-swatch" style="background-color: ${getSwatchColor(color)};"></div>
+      <strong>${color}</strong>
+    `;
+    row.innerHTML = `
+      <div class="grid-cell color-cell">${swatch}</div>
+      ${allSizes
+        .map((size) => {
+          const entry = sizeData[size];
+          if (!entry) {
+            return `<div class="grid-cell size-cell">-</div>`;
+          }
+          return `
+            <div class="grid-cell size-cell" data-size-name="${size}">
+              <input type="number" data-id="${entry.id}" min="0" max="${entry.inventory}" placeholder="Qty" />
+              <div class="inventory-info">${entry.inventory} Avail</div>
+              <div class="price-info">$${entry.price}</div>
+            </div>
+          `;
+        })
+        .join("")}
+      <div class="grid-cell action-cell">
+      <div class="total-qty-display">Total: 0</div>
+        <button class="row-add-to-cart" data-color="${color}">Add to Cart</button>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  root.innerHTML = "";
+  root.appendChild(container);
+
+  setTimeout(() => {
+    const rowButtons = root.querySelectorAll(".row-add-to-cart");
+    rowButtons.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const row = btn.closest(".variant-grid-row");
+        const inputs = row.querySelectorAll("input[type='number']");
+        const lineItems = [];
+
+        inputs.forEach((input) => {
+          const qty = parseInt(input.value);
+          const variantId = parseInt(input.dataset.id);
+          const variant = variants.find((v) => v.id === variantId);
+          if (qty > 0 && variant?.sku) {
+            lineItems.push({ sku: variant.sku, qty });
+          }
+        });
+
+        if (lineItems.length === 0) {
+          alert("No quantity selected in this row.");
+          return;
+        }
+
+        for (const item of lineItems) {
+            console.log("item.qty",item.qty);
+          try {
+            const params = new URLSearchParams({
+              action: "add",
+              sku: item.sku,
+              qty: item.qty
+            });
+            await fetch(`/cart.php?${params.toString()}`, { method: "GET" });
+            await sleep(300);
+          } catch (err) {
+            console.error("Failed to add variant", err.message);
+          }
+        }
+
+        setTimeout(() => {
+          document.dispatchEvent(new CustomEvent("cart-quantity-update"));
+          const updatedCount = document.querySelector(".header-cart-count")?.textContent || "0";
+          const pill = document.querySelector(".countPill");
+          if (pill) pill.textContent = updatedCount;
+          document.querySelector('.navUser-item--cart__hidden-s')?.click();
+        }, 500);
+      });
+    });
+    const qtyInputs = root.querySelectorAll("input[type='number']");
+    qtyInputs.forEach((input) => {
+  input.addEventListener("change", () => {
+    const row = input.closest(".variant-grid-row");
+    const inputsInRow = row.querySelectorAll("input[type='number']");
+    let total = 0;
+
+    inputsInRow.forEach((inp) => {
+      const val = parseInt(inp.value) || 0;
+      total += val;
+    });
+
+    const totalDiv = row.querySelector(".total-qty-display");
+    if (totalDiv) {
+      totalDiv.textContent = `Total: ${total}`;
+    }
+  });
+});
+
+    
+  }, 100);
+}
+
+
+
+
+
+
+
+
+
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    warehouseSelect.addEventListener("change", () => {
+      const selectedWarehouse = warehouseSelect.value;
+      renderGrid(selectedWarehouse);
+    });
+
+    if (warehouseList.length > 0) {
+      warehouseSelect.value = warehouseList[0][0];
+      renderGrid(warehouseList[0][0]);
+    }
+    
+    
+  });
+</script>
+
+
+{{/if}}
+
+
+
+
+<script>
+
+
+const roots = document.getElementById("colorProductId");
+const productIdColor = roots?.getAttribute("data-product-id");
+
+const apiURL = `https://order-bulk-backend-anxg.onrender.com/products/${productIdColor}/variants-with-inventory`;
+
+// const apiURL = `https://order-bulk-backend.onrender.com/products/${productIdColor}/variants-with-inventory`;
+// const apiURL = `http://localhost:4000/products/${productIdColor}/variants-with-inventory`;
+
+  fetch(apiURL)
+    .then((res) =>  res.json())
+    .then((data) => {
+      const variants = Array.isArray(data)
+        ? data
+        : data.variants || data.data || [];
+
+      const swatchContainer = document.getElementById("color-swatches");
+      const imageGallery = document.getElementById("image-gallery");
+
+      const colorMap = new Map();
+
+      // Group variants by unique color label
+      variants.forEach((variant) => {
+        const colorOption = variant.option_values.find(
+          (opt) => opt.option_display_name === "Color"
+        );
+        if (colorOption && colorOption.color) {
+          const key = colorOption.label;
+          if (!colorMap.has(key)) {
+            colorMap.set(key, {
+              colorHex: colorOption.color,
+              variants: [],
+            });
+          }
+          colorMap.get(key).variants.push(variant);
+        }
+      });
+
+      // Render swatches
+      let isFirst = true;
+      colorMap.forEach((value, colorLabel) => {
+        const swatch = document.createElement("div");
+        swatch.classList.add("swatch");
+        swatch.style.backgroundColor = value.colorHex;
+        swatch.title = colorLabel;
+
+        if (isFirst) {
+          swatch.classList.add("active");
+          renderGallery(value.variants);
+          isFirst = false;
+        }
+
+        swatch.addEventListener("click", () => {
+          // Set active swatch
+          document
+            .querySelectorAll(".swatch")
+            .forEach((el) => el.classList.remove("active"));
+          swatch.classList.add("active");
+
+          // Render all images of selected color
+          renderGallery(value.variants);
+        });
+
+        swatchContainer.appendChild(swatch);
+      });
+
+      // Function to render all images of selected color
+     
+    //   function renderGallery(variantList) {
+    //     imageGallery.innerHTML = "";
+    //     variantList.forEach((variant) => {
+    //       const img = document.createElement("img");
+    //       img.src = variant.image_url;
+    //       img.alt = variant.sku;
+    //       img.classList.add("gallery-image");
+    //       imageGallery.appendChild(img);
+    //     });
+    //   }
+      
+      
+      
+      
+     function renderGallery(variantList) {
+  imageGallery.innerHTML = "";
+
+  // Limit to max 4 images
+  const limitedVariants = variantList.slice(0, 4);
+
+  limitedVariants.forEach((variant) => {
+    const imageUrl = variant.image_url;
+    const zoomUrl = imageUrl;
+    const srcSet = imageUrl + " 1x";
+
+    const figure = document.createElement("figure");
+    figure.className = "productView-image";
+    figure.setAttribute("data-image-gallery-main", "");
+    figure.setAttribute("data-zoom-image", imageUrl);
+
+    const container = document.createElement("div");
+    container.className = "productView-img-container";
+
+    const anchor = document.createElement("a");
+    anchor.href = zoomUrl;
+    anchor.target = "_blank";
+
+    const img = document.createElement("img");
+    img.className = "productView-image--default";
+    img.src = imageUrl;
+    img.setAttribute("data-sizes", "auto");
+    img.setAttribute("srcset", imageUrl);
+    img.setAttribute("data-srcset", imageUrl);
+    img.setAttribute("data-image-gallery-item", "");
+    img.alt = variant.sku;
+
+    anchor.appendChild(img);
+    container.appendChild(anchor);
+    figure.appendChild(container);
+    imageGallery.appendChild(figure);
+  });
+}
+
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    })
+    .catch((error) => console.error("Error fetching variants:", error));
+</script>
+
+
+
+ 
+
+
+
